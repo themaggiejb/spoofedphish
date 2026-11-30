@@ -1,193 +1,245 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <style>
-      body {
-        background-image: url("consume_bg.png");
-        background-repeat: no-repeat; 
-        background-position: center center; 
-        background-size: cover; 
-        background-attachment: fixed;
-        margin: 0;
-        padding: 0;
-        position: relative;
-        min-height: 100vh;
-      }
-      .button-class1 {
-        position: absolute;
-        top: 75%;
-        left: 60%;
-        border: none;
-        padding: 0;
-        background: transparent;
-        cursor: pointer;
-        border-radius: 4px;
-        translate: -50% -50%;
-        transition: scale 0.2s ease, opacity 0.2s ease;
-      }
-      .button-class2 {
-        position: absolute;
-        top: 40%;
-        left: 73%;
-        border: none;
-        padding: 0;
-        background: transparent;
-        cursor: pointer;
-        border-radius: 4px;
-        translate: -50% -50%;
-        transition: scale 0.2s ease, opacity 0.2s ease;
-      }
-      .button-class3 {
-        position: absolute;
-        top: 75%;
-        left: 87%;
-        border: none;
-        padding: 0;
-        background: transparent;
-        cursor: pointer;
-        border-radius: 4px;
-        translate: -50% -50%;
-        transition: scale 0.2s ease, opacity 0.2s ease;
-      }
-      .button-class4 {
-        position: absolute;
-        top: 75%;
-        left: 87%;
-        border: none;
-        padding: 0;
-        background: transparent;
-        cursor: pointer;
-        border-radius: 4px;
-        translate: -50% -50%;
-        transition: scale 0.2s ease, opacity 0.2s ease;
-      }
-      .button-class5 {
-        position: absolute;
-        top: 75%;
-        left: 87%;
-        border: none;
-        padding: 0;
-        background: transparent;
-        cursor: pointer;
-        border-radius: 4px;
-        translate: -50% -50%;
-        transition: scale 0.2s ease, opacity 0.2s ease;
-      }
-      .button-class6 {
-        position: absolute;
-        top: 75%;
-        left: 87%;
-        border: none;
-        padding: 0;
-        background: transparent;
-        cursor: pointer;
-        border-radius: 4px;
-        translate: -50% -50%;
-        transition: scale 0.2s ease, opacity 0.2s ease;
-      }
-
-      .button-class1 img {
-          width: 300px;  
-          height: auto;
-          display: block;
-      }
-      .button-class2 img {
-          width: 300px;  
-          height: auto;
-          display: block;
-      }
-      .button-class3 img {
-          width: 250px;  
-          height: auto;
-          display: block;
-      }
-      .button-class4 img {
-          width: 250px;  
-          height: auto;
-          display: block;
-      }
-      .button-class5 img {
-          width: 250px;  
-          height: auto;
-          display: block;
-      }
-      .button-class6 img {
-          width: 250px;  
-          height: auto;
-          display: block;
-      }
-      .button-class1:hover {
-          transform: scale(1.3);
-          opacity: 0.8;
-      }
-      .button-class2:hover {
-          transform: scale(1.3);
-          opacity: 0.8;
-      }
-      .button-class3:hover {
-          transform: scale(1.3);
-          opacity: 0.8;
-      }
-      .button-class4:hover {
-          transform: scale(1.3);
-          opacity: 0.8;
-      }
-      .button-class5:hover {
-          transform: scale(1.3);
-          opacity: 0.8;
-      }
-      .button-class6:hover {
-          transform: scale(1.3);
-          opacity: 0.8;
-      }
-      .video {
-        position: fixed;
-        z-index: 20;
-        left: 5%;
-        top: 90px;
-        width: 40vw;
-        max-width: 500px;
-        height: auto;
-        background-color: transparent;
-        border: 4px solid teal;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <style>
+    body {
+      background-image: url("consume_bg.png");
+      background-repeat: no-repeat;
+      background-position: center center;
+      background-size: cover;
+      background-attachment: fixed;
+      margin: 0;
+      padding: 0;
+      position: relative;
+      min-height: 100vh;
     }
-    </style>
-  <video width="800" height="800" class="video" autoplay loop muted>
-        <source src="idol_animation.mov" type='video/mp4; codecs="hvc1"'>
-        <source src="idol_animation.webm" type="video/webm">
-  </video>   
-  <script>
-function clicc(page) {
-  document.body.innerHTML = `
-    <video class="video" width="800" height="800" autoplay muted playsinline>
-      <source src="happy_animation.mov" type='video/mp4; codecs="hvc1"'>
-      <source src="happy_animation.webm" type="video/webm">
-    </video>`;
 
-  setTimeout(function () {
-    location.href = page;
-  }, 3000);
-}
-</script>
-  </head>
-  <body>
-   <button class="button-class1" onclick="clicc('consume.html')">
-      <img src="button1.png" alt="Build Consume Button"/>
+    /* Left side: buttons in 3 columns x 2 rows with space between */
+    .shop {
+      position: absolute;
+      left: 3%;
+      top: 90px;
+      width: 50vw;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      align-items: center;
+    }
+
+    .item-button {
+      border: none;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: scale 0.2s ease, opacity 0.2s ease;
+    }
+    .item-button:hover {
+      scale: 1.3;
+      opacity: 0.8;
+    }
+    .item-button img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Right side: video with a turquoise border */
+    .video {
+      position: fixed;
+      z-index: 20;
+      right: 3%;
+      top: 90px;
+      width: 40vw;
+      max-width: 800px;
+      height: auto;
+      background-color: transparent;
+      border: 4px solid turquoise;
+    }
+
+    /* XP number, top of the page */
+    .xp-counter {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      padding: 14px 0;
+      text-align: center;
+      font-family: Arial, sans-serif;
+      font-size: 32px;
+      font-weight: bold;
+      color: green;
+    }
+
+    /* Cart, top right of the page */
+    .cart {
+      position: fixed;
+      top: 10px;
+      right: 3%;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: none;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    .cart img {
+      width: 60px;
+      height: auto;
+      display: block;
+    }
+    .cart-count {
+      font-family: Arial, sans-serif;
+      font-size: 32px;
+      font-weight: bold;
+      color: hot pink;
+    }
+
+     .home {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      translate: -50% 0;
+      z-index: 30;
+      transition: opacity 0.2s ease;
+    }
+    .home img {
+      width: 80px;
+      height: auto;
+      display: block;
+    }
+    .home:hover {
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="xp-counter" class="xp-counter">0</div>
+
+  <button class="cart" aria-label="Cart">
+    <img src="cart.png" alt="Cart">
+    <span id="cart-count" class="cart-count">0</span>
+  </button>
+
+  <video id="idol" class="video" autoplay loop muted playsinline></video>
+
+  <a class="home" href="index.html">
+    <img src="button1.png" alt="Home">
+  </a>
+
+  <div class="shop">
+    <button class="item-button" onclick="buyItem('computer', 5)">
+      <img src="computer.png" alt="Buy Computer">
     </button>
-    <button class="button-class2" onclick="clicc('devour.html')">
-      <img src="button2.png" alt="Build Devour Button"/>
+    <button class="item-button" onclick="buyItem('couch', 10)">
+      <img src="couch.png" alt="Buy Couch">
     </button>
-    <button class="button-class3" onclick="clicc('sell.html')">
-      <img src="button3.png" alt="Build Sell Button"/>
-    <button class="button-class4" onclick="clicc('consume.html')">
-      <img src="button4.png" alt="Build Consume Button"/>
+    <button class="item-button" onclick="buyItem('clock', 5)">
+      <img src="clock.png" alt="Buy Clock">
     </button>
-    <button class="button-class5" onclick="clicc('devour.html')">
-      <img src="button5.png" alt="Build Devour Button"/>
+    <button class="item-button" onclick="buyItem('headphones', 5)">
+      <img src="headphones.png" alt="Buy Headphones">
     </button>
-    <button class="button-class6" onclick="clicc('sell.html')">
-      <img src="button6.png" alt="Build Sell Button"/>
+    <button class="item-button" onclick="buyItem('art', 10)">
+      <img src="art.png" alt="Buy Art">
     </button>
-  </body>
+    <button class="item-button" onclick="buyItem('car', 15)">
+      <img src="car.png" alt="Buy Car">
+    </button>
+  </div>
+
+  <script>
+    // Safari plays the .mov (HEVC with alpha). Other browsers use the .webm.
+    const isSafari = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
+    const EXT = isSafari ? '.mov' : '.webm';
+
+    const IDLE_VIDEO  = 'idol_animation'  + EXT;
+    const HAPPY_VIDEO = 'happy_animation' + EXT;
+    const SAD_VIDEO   = 'sad_animation'   + EXT;
+
+    const ITEMS = ['computer', 'couch', 'clock', 'headphones', 'art', 'car'];
+    const SAD_PENALTY = 10;
+
+    const video = document.getElementById('idol');
+    const counter = document.getElementById('xp-counter');
+
+    // Load saved XP and which items have been pressed
+    const cartCounter = document.getElementById('cart-count');
+
+    let xp = 0;
+    let cart = 0;
+    let pressed = [];
+    try {
+      xp = parseInt(localStorage.getItem('xp'), 10) || 0;
+      cart = parseInt(localStorage.getItem('cart'), 10) || 0;
+      pressed = JSON.parse(localStorage.getItem('pressed')) || [];
+    } catch (e) {}
+    counter.textContent = xp;
+    cartCounter.textContent = cart;
+
+    function save() {
+      try {
+        localStorage.setItem('xp', xp);
+        localStorage.setItem('cart', cart);
+        localStorage.setItem('pressed', JSON.stringify(pressed));
+      } catch (e) {}
+    }
+
+    function addToCart() {
+      cart += 1;
+      cartCounter.textContent = cart;
+      save();
+    }
+
+    function changeXP(amount) {
+      xp = Math.max(0, xp + amount); // XP never drops below 0
+      counter.textContent = xp;
+      save();
+    }
+
+    function playIdle() {
+      video.onended = null;
+      video.loop = true;
+      video.src = IDLE_VIDEO;
+      video.play().catch(function () {});
+    }
+
+    // Play an animation once, then return to the idle loop
+    function playOnce(src) {
+      video.loop = false;
+      video.src = src;
+      video.onended = playIdle;
+      video.play().catch(function () {});
+    }
+
+    function buyItem(item, amount) {
+      // Every click on an item adds one to the cart
+      addToCart();
+
+      // All six already pressed: sad animation and lose XP
+      if (pressed.length >= ITEMS.length) {
+        changeXP(-SAD_PENALTY);
+        playOnce(SAD_VIDEO);
+        return;
+      }
+
+      // Otherwise: remember the button, add XP, play the happy animation
+      if (!pressed.includes(item)) {
+        pressed.push(item);
+      }
+      changeXP(amount);
+      playOnce(HAPPY_VIDEO);
+    }
+
+    // Start with the idle loop
+    playIdle();
+  </script>
+
+</body>
 </html>
 
