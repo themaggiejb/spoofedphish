@@ -93,10 +93,11 @@
   </video>   
   <script>
 function clicc(page) {
-  document.body.innerHTML =
-    "<video class='video' width='800' height='800' autoplay muted playsinline>" +
-      "<source src='happy_animation.mov' type='video/mp4; codecs="hvc1"' +
-    "</video>";
+  document.body.innerHTML = `
+    <video class="video" width="800" height="800" autoplay muted playsinline>
+      <source src="happy_animation.mov" type='video/mp4; codecs="hvc1"'>
+      <source src="happy_animation.webm" type="video/webm">
+    </video>`;
 
   setTimeout(function () {
     location.href = page;
