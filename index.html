@@ -77,10 +77,21 @@
           transform: scale(1.3);
           opacity: 0.8;
       }
-      <video width="800" height="800" autoplay loop muted>
-        <source src="idol_animation.mp4" type="video/mp4" />
-      </video>
+      .video {
+        position: absolute;
+        top: 20%;
+        left: 20%;
+        border: none;
+        padding: 0;
+        background: transparent;
+        cursor: pointer;
+        border-radius: 4px;
+        translate: -50% -50%;
+      }
     </style>
+  <video width="800" height="800" autoplay loop muted>
+        <source src="idol_animation.mp4" type="video/mp4" />
+  </video>   
   <script>
 function clicc(page) {
     document.body.innerHTML = "<div class='section'><video autoplay muted><source src='happy_animation.mp4' type='video/mp4'></video></div>";
