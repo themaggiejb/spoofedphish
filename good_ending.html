@@ -135,7 +135,9 @@
       typeText(MESSAGE, function () {
         setTimeout(function () {
           resetBtn.classList.add('show');
-        }, 800);
+  // If nobody clicks reset within 60 seconds, reset automatically
+          setTimeout(resetGame, 60000);
+      }, 800);
       });
     }, 2000);
   </script>
