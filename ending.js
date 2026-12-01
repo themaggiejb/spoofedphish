@@ -84,6 +84,86 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 
+// ---------- Pop up ----------
+// openPopup(text, fine, onClose, xpLoss) shows a message box with an OK button.
+//   text    = the main message
+//   fine    = optional small print under it (use '' or leave out for none)
+//   onClose = optional function that runs when OK is clicked
+//   xpLoss  = optional number; shows "-N XP" in the box (the page takes the XP itself)
+// isPopupOpen() tells you whether one is showing.
+const POPUP_XP_LOSS = 15; // XP lost each time an item or question pop up appears
+
+let gamePopup = null;
+let gamePopupOpen = false;
+let gamePopupOnClose = null;
+
+function isPopupOpen() {
+  return gamePopupOpen;
+}
+
+function buildPopup() {
+  const style = document.createElement('style');
+  style.textContent = `
+    .game-popup {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      translate: -50% -50%;
+      z-index: 50;
+      width: min(480px, 80vw);
+      box-sizing: border-box;
+      padding: 24px 32px;
+      text-align: center;
+      font-family: Arial, sans-serif;
+      background: white;
+      border: 4px solid turquoise;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .game-popup.show { display: block; }
+    .game-popup-text { margin: 0 0 12px; font-size: 22px; font-weight: bold; }
+    .game-popup-fine { margin: 0 0 12px; font-size: 14px; color: #555; }
+    .game-popup-fine:empty { display: none; }
+    .game-popup-xp { margin: 0 0 12px; font-size: 18px; font-weight: bold; color: #c0392b; }
+    .game-popup-xp:empty { display: none; }
+    .game-popup-ok {
+      font-family: Arial, sans-serif;
+      font-size: 18px;
+      font-weight: bold;
+      padding: 10px 28px;
+      color: white;
+      background: teal;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+  `;
+  document.head.appendChild(style);
+
+  gamePopup = document.createElement('div');
+  gamePopup.className = 'game-popup';
+  gamePopup.innerHTML =
+    '<p class="game-popup-text"></p><p class="game-popup-fine"></p><p class="game-popup-xp"></p><button class="game-popup-ok">OK</button>';
+  document.body.appendChild(gamePopup);
+
+  gamePopup.querySelector('.game-popup-ok').addEventListener('click', function () {
+    gamePopup.classList.remove('show');
+    gamePopupOpen = false;
+    if (gamePopupOnClose) gamePopupOnClose();
+  });
+}
+
+function openPopup(text, fine, onClose, xpLoss) {
+  if (!gamePopup) buildPopup();
+  gamePopup.querySelector('.game-popup-text').textContent = text;
+  gamePopup.querySelector('.game-popup-fine').textContent = fine || '';
+  gamePopup.querySelector('.game-popup-xp').textContent = xpLoss ? '-' + xpLoss + ' XP' : '';
+  gamePopupOnClose = onClose || null;
+  gamePopupOpen = true;
+  gamePopup.classList.add('show');
+}
+
 let endingStarted = false;
 
 // Call this right after XP changes.
