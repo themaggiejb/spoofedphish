@@ -385,7 +385,13 @@
       if (out.sad) playOnce(SAD_VIDEO);        // sad wins if both happen at once
       else if (out.happy) playOnce(HAPPY_VIDEO);
     }
-
+    // Pop up messages for the questions that have one
+    const QUESTION_POPUPS = {
+      maiden:   "She forgot that long ago. What was her favorite hobby again?",
+      street:   "If you pay a small fee of $500, you can access those memories again.",
+      wrongful: "You have already accepted these terms. Start date: unknown.",
+      dream:    "Have fun dreaming."
+    };
     // ---------- Build the form ----------
     const list = document.getElementById('questions');
 
@@ -428,11 +434,11 @@
       wrap.appendChild(feedback);
       list.appendChild(wrap);
 
-      if (f.popup) {
+      if (QUESTION_POPUPS[f.id]) {
         wrap.addEventListener('click', function () {
           if (isPopupOpen()) return;
           changeXP(-POPUP_XP_LOSS);
-          openPopup(f.popup, '', function () { f.input.focus(); }, POPUP_XP_LOSS);
+          openPopup(QUESTION_POPUPS[f.id], '', function () { f.input.focus(); }, POPUP_XP_LOSS);
         });
       }
       
