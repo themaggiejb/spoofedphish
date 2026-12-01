@@ -18,8 +18,14 @@ const ENDING_PAGES = { good: 'good_ending.html', bad: 'bad_ending.html' };
 })();
 
 // ---------- Sounds ----------
-// Put click.wav, xp_gain.wav and xp_lost.wav in the same folder as the pages.
-const SOUNDS = { click: 'click.wav', gain: 'xp_gain.wav', lost: 'xp_lost.wav' };
+// Put these .wav files in the same folder as the pages.
+const SOUNDS = {
+  click: 'click.wav',
+  gain: 'xp_gain.wav',
+  lost: 'xp_lost.wav',
+  happy: 'nice.wav',  // plays with the happy animation
+  sad: 'stop.wav'     // plays with the sad animation
+};
 
 // Start loading the files right away so they play without a delay
 Object.keys(SOUNDS).forEach(function (name) {
@@ -45,6 +51,37 @@ document.addEventListener('click', function (e) {
       location.href = el.href;
     }, 200);
   }
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+  // Play a sound with every happy/sad animation (pages that have a playOnce function)
+  if (typeof playOnce === 'function') {
+    const originalPlayOnce = playOnce;
+    window.playOnce = function (src) {
+      if (src.indexOf('happy_animation') !== -1) {
+        playSound('happy');
+      } else if (src.indexOf('sad_animation') !== -1) {
+        playSound('sad');
+      }
+      originalPlayOnce(src);
+    };
+  }
+
+  // Background music: if the browser blocks autoplay, start it on the first click, key press or tap
+  document.querySelectorAll('audio[autoplay]').forEach(function (audio) {
+    audio.play().catch(function () {
+      const events = ['click', 'keydown', 'touchstart'];
+      function start() {
+        audio.play().catch(function () {});
+        events.forEach(function (type) {
+          document.removeEventListener(type, start);
+        });
+      }
+      events.forEach(function (type) {
+        document.addEventListener(type, start);
+      });
+    });
+  });
 });
 
 let endingStarted = false;
