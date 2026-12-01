@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Good Ending</title>
   <style>
     body {
       margin: 0;
@@ -12,7 +15,7 @@
       align-items: center;
       justify-content: center;
       gap: 40px;
-      background-image: url("good_ending.png"); 
+      background-image: url("good_ending.png");
       background-size: cover;
       background-position: center;
       color: white;
@@ -124,7 +127,10 @@
       location.href = 'index.html';
     }
 
-    resetBtn.addEventListener('click', resetGame);
+    resetBtn.addEventListener('click', function () {
+      new Audio('click.wav').play().catch(function () {});
+      setTimeout(resetGame, 250); // let the click sound play first
+    });
 
     // 1. show the XP, 2. type the message, 3. then show the reset button
     setTimeout(function () {
@@ -135,9 +141,7 @@
       typeText(MESSAGE, function () {
         setTimeout(function () {
           resetBtn.classList.add('show');
-  // If nobody clicks reset within 60 seconds, reset automatically
-          setTimeout(resetGame, 60000);
-      }, 800);
+        }, 800);
       });
     }, 2000);
   </script>
