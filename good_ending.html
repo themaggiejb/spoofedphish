@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      box-sizing: border-box;
+      padding: 0 5vw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 40px;
+      background-image: url("good_ending.png"); 
+      background-size: cover;
+      background-position: center;
+      color: white;
+      text-align: center;
+      font-family: 'Courier New', monospace;
+    }
+
+    .final-xp {
+      font-family: Arial, sans-serif;
+      font-size: 28px;
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+    .final-xp span {
+      display: block;
+      margin-top: 8px;
+      font-size: 96px;
+      font-weight: bold;
+      color: limegreen;
+    }
+    .final-xp.show {
+      opacity: 1;
+    }
+
+    .message {
+      min-height: 2.6em;
+      max-width: 90vw;
+      font-size: clamp(20px, 3.2vw, 56px);
+      color: turquoise;
+    }
+    .message.typing::after {
+      content: '|';
+      animation: blink 0.8s steps(1) infinite;
+    }
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    .reset {
+      font-family: Arial, sans-serif;
+      font-size: 20px;
+      font-weight: bold;
+      padding: 14px 36px;
+      color: white;
+      background: teal;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 1s ease;
+    }
+    .reset.show {
+      opacity: 1;
+      visibility: visible;
+    }
+    .reset:hover {
+      background: #0a9a9a;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="final-xp" class="final-xp">
+    Final XP
+    <span id="xp-value">0</span>
+  </div>
+
+  <div id="message" class="message"></div>
+
+  <button id="reset" class="reset">Reset and start over</button>
+
+  <script>
+    const MESSAGE = 'You successfully contributed to the system';
+    const TYPE_SPEED = 70; // ms per character
+
+    const finalXp = document.getElementById('final-xp');
+    const message = document.getElementById('message');
+    const resetBtn = document.getElementById('reset');
+
+    // Show the final XP the player ended with
+    let xp = 0;
+    try {
+      xp = parseInt(localStorage.getItem('xp'), 10) || 0;
+    } catch (e) {}
+    document.getElementById('xp-value').textContent = xp;
+
+    function typeText(text, done) {
+      let i = 0;
+      message.classList.add('typing');
+      const timer = setInterval(function () {
+        i += 1;
+        message.textContent = text.slice(0, i);
+        if (i >= text.length) {
+          clearInterval(timer);
+          message.classList.remove('typing');
+          done();
+        }
+      }, TYPE_SPEED);
+    }
+
+    // Clear all saved progress and go back to the home page
+    function resetGame() {
+      ['xp', 'cart', 'pressed', 'formRewarded', 'ending'].forEach(function (key) {
+        try {
+          localStorage.removeItem(key);
+        } catch (e) {}
+      });
+      location.href = 'index.html';
+    }
+
+    resetBtn.addEventListener('click', resetGame);
+
+    // 1. show the XP, 2. type the message, 3. then show the reset button
+    setTimeout(function () {
+      finalXp.classList.add('show');
+    }, 500);
+
+    setTimeout(function () {
+      typeText(MESSAGE, function () {
+        setTimeout(function () {
+          resetBtn.classList.add('show');
+        }, 800);
+      });
+    }, 2000);
+  </script>
+
+</body>
+</html>
