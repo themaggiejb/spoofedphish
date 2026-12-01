@@ -101,16 +101,20 @@
 
   <script>
     function clicc(page) {
-      document.body.innerHTML = `
-        <video class="video" width="800" height="800" autoplay muted playsinline>
-          <source src="happy_animation.mov" type='video/mp4; codecs="hvc1"'>
-          <source src="happy_animation.webm" type="video/webm">
-        </video>`;
+  document.querySelectorAll('body > *:not(audio):not(script)').forEach(function (el) {
+    el.remove();
+  });
+  document.body.insertAdjacentHTML('beforeend', `
+    <video class="video" width="800" height="800" autoplay muted playsinline>
+      <source src="happy_animation.mov" type='video/mp4; codecs="hvc1"'>
+      <source src="happy_animation.webm" type="video/webm">
+    </video>`);
+  playSound('happy');
 
-      setTimeout(function () {
-        location.href = page;
-      }, 3000);
-    }
+  setTimeout(function () {
+    location.href = page;
+  }, 3000);
+}
   </script>
 </body>
 </html>
