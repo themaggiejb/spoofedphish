@@ -1,122 +1,116 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <style>
-      body {
-        background-image: url("index_background2.png");
-        background-repeat: no-repeat; 
-        background-position: center center; 
-        background-size: cover; 
-        background-attachment: fixed;
-        margin: 0;
-        padding: 0;
-        position: relative;
-        min-height: 100vh;
-      }
-      .button-class1 {
-        position: absolute;
-        top: 75%;
-        left: 60%;
-        border: none;
-        padding: 0;
-        background: transparent;
-        cursor: pointer;
-        border-radius: 4px;
-        translate: -50% -50%;
-        transition: scale 0.2s ease, opacity 0.2s ease;
-      }
-      .button-class2 {
-        position: absolute;
-        top: 40%;
-        left: 73%;
-        border: none;
-        padding: 0;
-        background: transparent;
-        cursor: pointer;
-        border-radius: 4px;
-        translate: -50% -50%;
-        transition: scale 0.2s ease, opacity 0.2s ease;
-      }
-      .button-class3 {
-        position: absolute;
-        top: 75%;
-        left: 87%;
-        border: none;
-        padding: 0;
-        background: transparent;
-        cursor: pointer;
-        border-radius: 4px;
-        translate: -50% -50%;
-        transition: scale 0.2s ease, opacity 0.2s ease;
-      }
-
-      .button-class1 img {
-          width: 300px;  
-          height: auto;
-          display: block;
-      }
-      .button-class2 img {
-          width: 300px;  
-          height: auto;
-          display: block;
-      }
-      .button-class3 img {
-          width: 250px;  
-          height: auto;
-          display: block;
-      }
-      .button-class1:hover {
-          transform: scale(1.3);
-          opacity: 0.8;
-      }
-      .button-class2:hover {
-          transform: scale(1.3);
-          opacity: 0.8;
-      }
-      .button-class3:hover {
-          transform: scale(1.3);
-          opacity: 0.8;
-      }
-      .video {
-        position: fixed;
-        z-index: 20;
-        left: 5%;
-        top: 90px;
-        width: 40vw;
-        max-width: 900px;
-        height: auto;
-        background-color: transparent;
-        border: 4px turquoise;
+<html lang="en">
+<head>
+  <style>
+    body {
+      background-image: url("index_background2.png");
+      background-repeat: no-repeat;
+      background-position: center center;
+      background-size: cover;
+      background-attachment: fixed;
+      margin: 0;
+      padding: 0;
+      position: relative;
+      min-height: 100vh;
     }
-    </style>
-  <video width="800" height="800" class="video" autoplay loop muted>
-        <source src="idol_animation.mov" type='video/mp4; codecs="hvc1"'>
-        <source src="idol_animation.webm" type="video/webm">
-  </video>   
+
+    /* Shared style for all three buttons */
+    button[class^="button-class"] {
+      position: absolute;
+      border: none;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      border-radius: 4px;
+      translate: -50% -50%;
+      transition: scale 0.2s ease, opacity 0.2s ease;
+    }
+    button[class^="button-class"]:hover {
+      scale: 1.3;
+      opacity: 0.8;
+    }
+    button[class^="button-class"] img {
+      height: auto;
+      display: block;
+    }
+
+    /* Hover text that appears on top of the button image */
+    .label {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      translate: -50% -50%;
+      padding: 6px 16px;
+      font-family: Arial, sans-serif;
+      font-size: 24px;
+      font-weight: bold;
+      color: white;
+      background: rgba(0, 0, 0, 0.6);
+      border-radius: 4px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    button[class^="button-class"]:hover .label {
+      opacity: 1;
+    }
+
+    /* Positions and image sizes for each button */
+    .button-class1 { top: 75%; left: 60%; }
+    .button-class2 { top: 40%; left: 73%; }
+    .button-class3 { top: 75%; left: 87%; }
+
+    .button-class1 img,
+    .button-class2 img { width: 300px; }
+    .button-class3 img { width: 250px; }
+
+    .video {
+      position: fixed;
+      z-index: 20;
+      left: 5%;
+      top: 90px;
+      width: 40vw;
+      max-width: 900px;
+      height: auto;
+      background-color: transparent;
+      border: 4px solid turquoise;
+    }
+  </style>
+</head>
+<body>
+
+  <video width="800" height="800" class="video" autoplay loop muted playsinline>
+    <source src="idol_animation.mov" type='video/mp4; codecs="hvc1"'>
+    <source src="idol_animation.webm" type="video/webm">
+  </video>
+
+  <button class="button-class1" onclick="clicc('consume.html')">
+    <img src="button1.png" alt="Build Consume Button">
+    <span class="label">Consume</span>
+  </button>
+  <button class="button-class2" onclick="clicc('devour.html')">
+    <img src="button2.png" alt="Build Devour Button">
+    <span class="label">Devour</span>
+  </button>
+  <button class="button-class3" onclick="clicc('sell.html')">
+    <img src="button3.png" alt="Build Sell Button">
+    <span class="label">Sell</span>
+  </button>
+
   <script>
-function clicc(page) {
-  document.body.innerHTML = `
-    <video class="video" width="800" height="800" autoplay muted playsinline>
-      <source src="happy_animation.mov" type='video/mp4; codecs="hvc1"'>
-      <source src="happy_animation.webm" type="video/webm">
-    </video>`;
+    function clicc(page) {
+      document.body.innerHTML = `
+        <video class="video" width="800" height="800" autoplay muted playsinline>
+          <source src="happy_animation.mov" type='video/mp4; codecs="hvc1"'>
+          <source src="happy_animation.webm" type="video/webm">
+        </video>`;
 
-  setTimeout(function () {
-    location.href = page;
-  }, 3000);
-}
-</script>
-  </head>
-  <body>
-   <button class="button-class1" onclick="clicc('consume.html')">
-      <img src="button1.png" alt="Build Consume Button"/>
-    </button>
-    <button class="button-class2" onclick="clicc('devour.html')">
-      <img src="button2.png" alt="Build Devour Button"/>
-    </button>
-    <button class="button-class3" onclick="clicc('sell.html')">
-      <img src="button3.png" alt="Build Sell Button"/>
-    </button>
-  </body>
+      setTimeout(function () {
+        location.href = page;
+      }, 3000);
+    }
+  </script>
+
+</body>
 </html>
-
