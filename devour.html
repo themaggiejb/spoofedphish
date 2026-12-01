@@ -3,17 +3,322 @@
 <head>
   <style>
     body {
-      background-image: url("devour_bg.png");
+      background-image: url("consume_bg.png");
       background-repeat: no-repeat;
       background-position: center center;
       background-size: cover;
       background-attachment: fixed;
       margin: 0;
       padding: 0;
-      position: relative;
       min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Video in the top left corner */
+    .video {
+      position: fixed;
+      z-index: 20;
+      left: 10px;
+      top: 10px;
+      width: 25vw;
+      max-width: 500px;
+      height: auto;
+      background-color: transparent;
+      border: 4px solid turquoise;
+    }
+
+    /* XP number, top of the page. Clicks pass through to the background. */
+    .xp-counter {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      padding: 14px 0;
+      text-align: center;
+      font-family: Arial, sans-serif;
+      font-size: 32px;
+      font-weight: bold;
+      color: green;
+      pointer-events: none;
+    }
+
+    /* Bouncing food buttons (positioned by the script) */
+    .food {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 10;
+      border: none;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      transition: scale 0.2s ease;
+      will-change: transform;
+    }
+    .food:hover {
+      scale: 1.2;
+    }
+    .food img {
+      width: 100px;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    /* Home button, bottom center of the page */
+    .home {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      translate: -50% 0;
+      z-index: 30;
+      transition: opacity 0.2s ease;
+    }
+    .home img {
+      width: 80px;
+      height: auto;
+      display: block;
+    }
+    .home:hover {
+      opacity: 0.8;
+    }
+
+    /* Pop up */
+    .popup {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      translate: -50% -50%;
+      z-index: 50;
+      max-width: 80vw;
+      padding: 24px 32px;
+      text-align: center;
+      font-family: Arial, sans-serif;
+      background: white;
+      border: 4px solid turquoise;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .popup.show {
+      display: block;
+    }
+    .popup h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+    }
+    .popup p {
+      margin: 0 0 16px;
+      font-size: 18px;
+    }
+    .popup button {
+      font-family: Arial, sans-serif;
+      font-size: 18px;
+      font-weight: bold;
+      padding: 10px 28px;
+      color: white;
+      background: teal;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
     }
   </style>
 </head>
+<body>
+
+  <div id="xp-counter" class="xp-counter">0</div>
+
+  <video id="idol" class="video" autoplay loop muted playsinline></video>
+
+  <a class="home" href="index.html">
+    <img src="home.png" alt="Home">
+  </a>
+
+  <div id="popup" class="popup">
+    <h2>DAMNIT! You weren't supposed to see this... *You have found food without chemicals.*</h2>
+    <p>-10 XP</p>
+    <button id="popup-close">OK</button>
+  </div>
+
+  <script>
+    // Safari plays the .mov (HEVC with alpha). Other browsers use the .webm.
+    const isSafari = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
+    const EXT = isSafari ? '.mov' : '.webm';
+
+    const IDLE_VIDEO  = 'idol_animation'  + EXT;
+    const HAPPY_VIDEO = 'happy_animation' + EXT;
+    const SAD_VIDEO   = 'sad_animation'   + EXT;
+
+    // Foods: image file and how much XP each one gives
+    const FOODS = [
+      { name: 'Burger',     img: 'burger.png',    xp: 20 },
+      { name: 'Pizza',      img: 'pizza.png',     xp: 15 },
+      { name: 'Pancakes',   img: 'pancakes.png',  xp: 15 },
+      { name: 'Hot dog',    img: 'hotdog.png',    xp: 10 },
+      { name: 'Fries',      img: 'fries.png',     xp: 10 },
+      { name: 'Ice cream',  img: 'icecream.png',  xp: 10 },
+      { name: 'Cookie',     img: 'cookie.png',    xp: 5 },
+      { name: 'Lollipop',   img: 'lollipop.png',  xp: 5 }
+    ];
+
+    const BG_CLICKS_NEEDED = 3; // background clicks in a row to trigger the pop up
+    const SAD_PENALTY = 10;
+    const MIN_SPEED = 100;      // pixels per second
+    const MAX_SPEED = 220;
+
+    const video = document.getElementById('idol');
+    const counter = document.getElementById('xp-counter');
+    const popup = document.getElementById('popup');
+
+    // ---------- XP (shared with the other page through localStorage) ----------
+    let xp = 0;
+    try {
+      xp = parseInt(localStorage.getItem('xp'), 10) || 0;
+    } catch (e) {}
+    counter.textContent = xp;
+
+    function changeXP(amount) {
+      xp = Math.max(0, xp + amount); // XP never drops below 0
+      counter.textContent = xp;
+      try {
+        localStorage.setItem('xp', xp);
+      } catch (e) {}
+    }
+
+    // ---------- Video ----------
+    function playIdle() {
+      video.onended = null;
+      video.loop = true;
+      video.src = IDLE_VIDEO;
+      video.play().catch(function () {});
+    }
+
+    function playOnce(src) {
+      video.loop = false;
+      video.src = src;
+      video.onended = playIdle;
+      video.play().catch(function () {});
+    }
+
+    // ---------- Clicks ----------
+    let bgStreak = 0;
+    let popupOpen = false;
+
+    function eatFood(amount) {
+      bgStreak = 0; // a food click breaks the streak
+      changeXP(amount);
+      playOnce(HAPPY_VIDEO);
+    }
+
+    function showPopup() {
+      popupOpen = true;
+      popup.classList.add('show');
+      changeXP(-SAD_PENALTY);
+      playOnce(SAD_VIDEO);
+    }
+
+    function backgroundClick() {
+      bgStreak += 1;
+      if (bgStreak >= BG_CLICKS_NEEDED) {
+        bgStreak = 0;
+        showPopup();
+      }
+    }
+
+    document.getElementById('popup-close').addEventListener('click', function () {
+      popupOpen = false;
+      popup.classList.remove('show');
+    });
+
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('.popup')) return; // the pop up handles its own clicks
+      if (popupOpen) return;                  // ignore everything else while it is open
+
+      const food = e.target.closest('.food');
+      if (food) {
+        eatFood(parseInt(food.dataset.xp, 10));
+        return;
+      }
+
+      // Clicks on the video or home button are not background clicks
+      if (e.target.closest('.video, .home')) return;
+
+      backgroundClick();
+    });
+
+    // ---------- Bouncing foods ----------
+    const items = [];
+
+    FOODS.forEach(function (food) {
+      const el = document.createElement('button');
+      el.className = 'food';
+      el.dataset.xp = food.xp;
+      el.setAttribute('aria-label', food.name);
+
+      const img = document.createElement('img');
+      img.src = food.img;
+      img.alt = food.name;
+      img.draggable = false;
+      el.appendChild(img);
+      document.body.appendChild(el);
+
+      const speed = () => MIN_SPEED + Math.random() * (MAX_SPEED - MIN_SPEED);
+      items.push({
+        el: el,
+        x: Math.random() * Math.max(0, document.documentElement.clientWidth - 100),
+        y: Math.random() * Math.max(0, document.documentElement.clientHeight - 100),
+        vx: speed() * (Math.random() < 0.5 ? -1 : 1),
+        vy: speed() * (Math.random() < 0.5 ? -1 : 1)
+      });
+    });
+
+    let lastTime = performance.now();
+
+    function animate(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.05); // seconds, capped
+      lastTime = now;
+
+      if (!popupOpen) {
+        const maxW = document.documentElement.clientWidth;
+        const maxH = document.documentElement.clientHeight;
+
+        items.forEach(function (f) {
+          const w = f.el.offsetWidth;
+          const h = f.el.offsetHeight;
+
+          f.x += f.vx * dt;
+          f.y += f.vy * dt;
+
+          // Bounce off the edges of the page
+          if (f.x <= 0) {
+            f.x = 0;
+            f.vx = Math.abs(f.vx);
+          } else if (f.x + w >= maxW) {
+            f.x = Math.max(0, maxW - w);
+            f.vx = -Math.abs(f.vx);
+          }
+          if (f.y <= 0) {
+            f.y = 0;
+            f.vy = Math.abs(f.vy);
+          } else if (f.y + h >= maxH) {
+            f.y = Math.max(0, maxH - h);
+            f.vy = -Math.abs(f.vy);
+          }
+
+          f.el.style.transform = 'translate(' + f.x + 'px, ' + f.y + 'px)';
+        });
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    requestAnimationFrame(animate);
+
+    // Start with the idle loop
+    playIdle();
+  </script>
+
+</body>
 </html>
     
