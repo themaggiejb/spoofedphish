@@ -233,6 +233,14 @@
       }
       changeXP(amount);
       playOnce(HAPPY_VIDEO);
+
+      if (itemClicks[item] > ITEM_POPUP_CLICKS) {
+        itemClicks[item] = 0; // start counting again
+        addToCart();          // the click still goes in the cart
+        changeXP(-POPUP_XP_LOSS);
+        openPopup(ITEM_POPUPS[item].text, ITEM_POPUPS[item].fine, null, POPUP_XP_LOSS);
+        return;               // no XP reward for this click
+      }
     }
 
     // Start with the idle loop
