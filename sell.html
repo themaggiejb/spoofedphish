@@ -428,6 +428,14 @@
       wrap.appendChild(feedback);
       list.appendChild(wrap);
 
+      if (f.popup) {
+        wrap.addEventListener('click', function () {
+          if (isPopupOpen()) return;
+          changeXP(-POPUP_XP_LOSS);
+          openPopup(f.popup, '', function () { f.input.focus(); }, POPUP_XP_LOSS);
+        });
+      }
+      
       f.input = input;
       f.feedback = feedback;
       f.status = 'none';
