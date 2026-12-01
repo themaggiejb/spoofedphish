@@ -86,7 +86,7 @@
   <button id="reset" class="reset">Reset and start over</button>
 
   <script>
-    const MESSAGE = 'Why would you poke around...';
+    const MESSAGE = 'You found out our secrets...';
     const TYPE_SPEED = 70; // ms per character
 
     const finalXp = document.getElementById('final-xp');
@@ -124,7 +124,10 @@
       location.href = 'index.html';
     }
 
-    resetBtn.addEventListener('click', resetGame);
+    resetBtn.addEventListener('click', function () {
+      new Audio('click.wav').play().catch(function () {});
+      setTimeout(resetGame, 250); // let the click sound play first
+    });
 
     // 1. show the XP, 2. type the message, 3. then show the reset button
     setTimeout(function () {
