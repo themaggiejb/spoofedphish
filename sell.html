@@ -1,1 +1,464 @@
 <!DOCTYPE html>
+<html lang="en">
+<head>
+  <style>
+    body {
+      background-color: #eef3f3;
+      background-image: url("sell_bg.png");
+      background-repeat: no-repeat;
+      background-position: center center;
+      background-size: cover;
+      background-attachment: fixed;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    /* XP number, top of the page */
+    .xp-counter {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      padding: 14px 0;
+      text-align: center;
+      font-family: Arial, sans-serif;
+      font-size: 32px;
+      font-weight: bold;
+      color: green;
+      pointer-events: none;
+    }
+
+    /* Video on the right, stays in view while the form scrolls */
+    .video {
+      position: fixed;
+      z-index: 20;
+      right: 3%;
+      top: 90px;
+      width: 35vw;
+      max-width: 600px;
+      height: auto;
+      background-color: transparent;
+      border: 4px solid turquoise;
+    }
+
+    /* Form on the left */
+    .form-card {
+      box-sizing: border-box;
+      width: 50vw;
+      margin: 90px 0 140px 3%;
+      padding: 24px 28px;
+      background: transparent;
+      border: 4px solid turquoise;
+      border-radius: 8px;
+    }
+    .form-card h1 {
+      margin: 0 0 20px;
+      font-size: 28px;
+    }
+
+    .question {
+      margin-bottom: 18px;
+    }
+    .question label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    .question input,
+    .question select {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 10px;
+      font-family: Arial, sans-serif;
+      font-size: 16px;
+      border: 2px solid #bbb;
+      border-radius: 4px;
+      background: white;
+    }
+    .question input:focus,
+    .question select:focus {
+      outline: none;
+      border-color: teal;
+    }
+
+    .feedback {
+      min-height: 18px;
+      margin-top: 4px;
+      font-size: 14px;
+    }
+    .feedback.good { color: green; }
+    .feedback.bad  { color: #c0392b; }
+
+    .submit {
+      font-family: Arial, sans-serif;
+      font-size: 18px;
+      font-weight: bold;
+      padding: 12px 32px;
+      color: white;
+      background: turquoise;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .submit:hover { opacity: 0.8; }
+
+    #result {
+      margin: 14px 0 0;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    /* Home button, bottom center of the page */
+    .home {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      translate: -50% 0;
+      z-index: 30;
+      transition: opacity 0.2s ease;
+    }
+    .home img {
+      width: 80px;
+      height: auto;
+      display: block;
+    }
+    .home:hover { opacity: 0.8; }
+
+    /* Narrow screens: video sits above the form instead of beside it */
+    @media (max-width: 800px) {
+      .video {
+        position: static;
+        display: block;
+        width: 60%;
+        margin: 70px auto 0;
+      }
+      .form-card {
+        width: auto;
+        margin: 16px 3% 140px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="xp-counter" class="xp-counter">0</div>
+
+  <video id="idol" class="video" autoplay loop muted playsinline></video>
+
+  <form id="form" class="form-card" autocomplete="off">
+    <h1>Tell us about yourself</h1>
+    <div id="questions"></div>
+    <button type="submit" class="submit">Submit</button>
+    <p id="result"></p>
+  </form>
+
+  <a class="home" href="index.html">
+    <img src="button1.png" alt="Home">
+  </a>
+
+  <script>
+    // Safari plays the .mov (HEVC with alpha). Other browsers use the .webm.
+    const isSafari = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
+    const EXT = isSafari ? '.mov' : '.webm';
+
+    const IDLE_VIDEO  = 'idol_animation'  + EXT;
+    const HAPPY_VIDEO = 'happy_animation' + EXT;
+    const SAD_VIDEO   = 'sad_animation'   + EXT;
+
+    const REWARD = 5;   // XP for a proper answer (first time only)
+    const PENALTY = 5;  // XP lost for a blank or troll answer
+
+    const video = document.getElementById('idol');
+    const counter = document.getElementById('xp-counter');
+
+    // ---------- XP (shared with the other pages through localStorage) ----------
+    let xp = 0;
+    try {
+      xp = parseInt(localStorage.getItem('xp'), 10) || 0;
+    } catch (e) {}
+    counter.textContent = xp;
+
+    function changeXP(amount) {
+      xp = Math.max(0, xp + amount); // XP never drops below 0
+      counter.textContent = xp;
+      try {
+        localStorage.setItem('xp', xp);
+      } catch (e) {}
+    }
+
+    // ---------- Video ----------
+    function playIdle() {
+      video.onended = null;
+      video.loop = true;
+      video.src = IDLE_VIDEO;
+      video.play().catch(function () {});
+    }
+
+    function playOnce(src) {
+      video.loop = false;
+      video.src = src;
+      video.onended = playIdle;
+      video.play().catch(function () {});
+    }
+
+    // ---------- Answer checking ----------
+    const OK = { ok: true };
+    function bad(msg) { return { ok: false, msg: msg }; }
+
+    const TROLL_WORDS = [
+      'asdf', 'asdfgh', 'asdfghjkl', 'qwerty', 'qwertyuiop', 'idk', 'idc', 'dunno',
+      'none', 'no', 'nope', 'na', 'yes', 'null', 'undefined', 'nothing', 'whatever',
+      'lol', 'lmao', 'test', 'testing', 'abc', 'abcd', 'xyz', 'blah', 'hello', 'hi',
+      'your mom', 'ur mom', 'your mum', 'joe mama', 'poop', 'butt', 'fart',
+      'i dont know', 'dont know', 'unknown', 'secret', 'private', 'none of your business'
+    ];
+
+    const COLORS = [
+      'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'black', 'white',
+      'gray', 'grey', 'brown', 'teal', 'turquoise', 'navy', 'maroon', 'gold', 'silver',
+      'violet', 'indigo', 'cyan', 'magenta', 'lavender', 'beige', 'tan', 'coral',
+      'crimson', 'lime', 'mint', 'peach', 'olive', 'burgundy', 'aqua', 'rose',
+      'scarlet', 'emerald', 'lilac', 'plum', 'amber', 'cream', 'ivory', 'salmon',
+      'khaki', 'periwinkle', 'fuchsia', 'rust', 'mustard', 'sky', 'royal', 'forest'
+    ];
+
+    function looksLikeTroll(text) {
+      const t = text.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+      if (TROLL_WORDS.indexOf(t) !== -1) return true;
+      if (/(.)\1{3,}/.test(t)) return true;                            // aaaa, lolllll
+      if (/asdf|qwer|zxcv|hjkl|uiop|sdfg|dfgh/.test(t)) return true;   // keyboard mashing
+      const letters = t.replace(/[^a-z]/g, '');
+      if (letters.length >= 4 && !/[aeiouy]/.test(letters)) return true; // no vowels at all
+      return false;
+    }
+
+    function nameCheck(v) {
+      if (v.length < 2 || v.length > 40 || !/^\p{L}[\p{L}\s'.-]*$/u.test(v) || looksLikeTroll(v)) {
+        return bad("That doesn't look like a real name.");
+      }
+      return OK;
+    }
+
+    function freeText(min) {
+      return function (v) {
+        if (v.length < min || v.length > 100 || !/\p{L}/u.test(v) || looksLikeTroll(v)) {
+          return bad("That doesn't look like a real answer.");
+        }
+        return OK;
+      };
+    }
+
+    const streetText = freeText(3);
+    function streetCheck(v) {
+      if (!/^[\p{L}\d\s'.#-]+$/u.test(v)) return bad("That doesn't look like a street name.");
+      return streetText(v).ok ? OK : bad("That doesn't look like a street name.");
+    }
+
+    function colorCheck(v) {
+      const words = v.toLowerCase().split(/[^a-z]+/);
+      const hasColor = words.some(function (w) { return COLORS.indexOf(w) !== -1; });
+      if (v.length > 40 || looksLikeTroll(v) || !hasColor) return bad("That doesn't look like a color.");
+      return OK;
+    }
+
+    function numberCheck(min, max, whole) {
+      return function (v) {
+        const n = Number(v.replace(/[$,\s]/g, ''));
+        if (!isFinite(n)) return bad('Please enter a number.');
+        if (whole && !Number.isInteger(n)) return bad('Please enter a whole number.');
+        if (n < min || n > max) return bad("That answer isn't realistic.");
+        return OK;
+      };
+    }
+
+    function heightCheck(v) {
+      const s = v.toLowerCase().replace(/\s+/g, ' ').trim();
+      let m;
+      let inches = null;
+      let cm = null;
+      if ((m = s.match(/^(\d)\s*(?:'|ft|feet|foot)\s*(?:(\d{1,2})\s*(?:"|''|in|inches)?)?$/))) {
+        inches = Number(m[1]) * 12 + Number(m[2] || 0);
+      } else if ((m = s.match(/^(\d{2,3}(?:\.\d+)?)\s*cm$/))) {
+        cm = Number(m[1]);
+      } else if ((m = s.match(/^(\d(?:\.\d+)?)\s*m$/))) {
+        cm = Number(m[1]) * 100;
+      } else if (/^\d+(?:\.\d+)?$/.test(s)) {
+        const n = Number(s);
+        if (n >= 90 && n <= 250) cm = n;
+        else if (n >= 3 && n <= 8) inches = n * 12;
+      }
+      if (inches !== null) cm = inches * 2.54;
+      if (cm === null || cm < 90 || cm > 250) {
+        return bad("Enter a realistic height, like 5'7\" or 170 cm.");
+      }
+      return OK;
+    }
+
+    function pickCheck(v) {
+      return v ? OK : bad('Please choose an option.');
+    }
+
+    // ---------- The questions ----------
+    // type: 'text' (default) or 'select'. validate gets the trimmed answer.
+    const FIELDS = [
+      { id: 'name',       label: 'What is your name?',                                  validate: nameCheck },
+      { id: 'age',        label: 'How old are you?',                                    validate: numberCheck(1, 120, true) },
+      { id: 'eyes',       label: 'What color are your eyes?',                           type: 'select',
+        options: ['Brown', 'Blue', 'Green', 'Hazel', 'Gray', 'Amber'],                  validate: pickCheck },
+      { id: 'height',     label: 'How tall are you?',                                   placeholder: "5'7\" or 170 cm", validate: heightCheck },
+      { id: 'maiden',     label: "What is your mother's maiden name?",                  validate: nameCheck },
+      { id: 'treat',      label: 'Do you prefer cookies or brownies?',                  type: 'select',
+        options: ['Cookies', 'Brownies'],                                               validate: pickCheck },
+      { id: 'gift',       label: 'What gift are you getting your best friend for Christmas?', validate: freeText(3) },
+      { id: 'pet',        label: 'What was the name of your first childhood pet?',      validate: nameCheck },
+      { id: 'street',     label: 'What street did you live on as a child?',             validate: streetCheck },
+      { id: 'color',      label: 'What is your favorite color?',                        validate: colorCheck },
+      { id: 'groceries',  label: 'How much will you spend on groceries this month? ($)', placeholder: 'e.g. 400', validate: numberCheck(10, 5000, false) },
+      { id: 'wrongful',   label: 'How many years will you accept wrongful conditions?', placeholder: 'e.g. 2', validate: numberCheck(0, 60, false) },
+      { id: 'livemoney',  label: 'How much money do you need to live each month? ($)',  placeholder: 'e.g. 3000', validate: numberCheck(200, 50000, false) },
+      { id: 'birthcity',  label: 'What city were you born in?',                         validate: nameCheck },
+      { id: 'school',     label: 'What was the name of your elementary school?',        validate: freeText(3) },
+      { id: 'car',        label: 'What was your first car?',                            validate: freeText(2) },
+      { id: 'bestfriend', label: "What is your best friend's name?",                    validate: nameCheck },
+      { id: 'dream',      label: 'What is your dream job?',                             validate: freeText(3) }
+    ];
+
+    // Remember which questions already paid out XP, so reloading can't farm it
+    let rewardedIds = [];
+    try {
+      rewardedIds = JSON.parse(localStorage.getItem('formRewarded')) || [];
+    } catch (e) {}
+
+    function saveRewarded() {
+      try {
+        localStorage.setItem('formRewarded', JSON.stringify(rewardedIds));
+      } catch (e) {}
+    }
+
+    function showFeedback(f, kind, text) {
+      f.feedback.className = 'feedback ' + kind;
+      f.feedback.textContent = text;
+    }
+
+    // Checks one question and returns what should happen (does not apply it).
+    // submitting = true means a blank answer counts as "not filled out".
+    function evaluate(f, submitting) {
+      const out = { xp: 0, happy: false, sad: false };
+      const value = f.input.value.trim();
+      let result;
+
+      if (value === '') {
+        if (!submitting) {
+          f.status = 'none';
+          showFeedback(f, '', '');
+          return out;
+        }
+        result = bad('This question was left blank.');
+      } else {
+        result = f.validate(value);
+      }
+
+      if (result.ok) {
+        if (rewardedIds.indexOf(f.id) === -1) {
+          rewardedIds.push(f.id);
+          saveRewarded();
+          out.xp += REWARD;
+          out.happy = true;
+          showFeedback(f, 'good', '+' + REWARD + ' XP');
+        } else {
+          showFeedback(f, 'good', 'Looks good.');
+        }
+        f.status = 'good';
+      } else {
+        if (f.status !== 'bad') {
+          out.xp -= PENALTY;
+          out.sad = true;
+          showFeedback(f, 'bad', '-' + PENALTY + ' XP: ' + result.msg);
+        } else {
+          showFeedback(f, 'bad', 'Try again: ' + result.msg);
+        }
+        f.status = 'bad';
+      }
+      return out;
+    }
+
+    function applyOutcome(out) {
+      if (out.xp !== 0) changeXP(out.xp);
+      if (out.sad) playOnce(SAD_VIDEO);        // sad wins if both happen at once
+      else if (out.happy) playOnce(HAPPY_VIDEO);
+    }
+
+    // ---------- Build the form ----------
+    const list = document.getElementById('questions');
+
+    FIELDS.forEach(function (f) {
+      const wrap = document.createElement('div');
+      wrap.className = 'question';
+
+      const label = document.createElement('label');
+      label.htmlFor = f.id;
+      label.textContent = f.label;
+
+      let input;
+      if (f.type === 'select') {
+        input = document.createElement('select');
+        const first = document.createElement('option');
+        first.value = '';
+        first.textContent = 'Select...';
+        input.appendChild(first);
+        f.options.forEach(function (o) {
+          const opt = document.createElement('option');
+          opt.value = o;
+          opt.textContent = o;
+          input.appendChild(opt);
+        });
+        input.addEventListener('change', function () { applyOutcome(evaluate(f, false)); });
+      } else {
+        input = document.createElement('input');
+        input.type = 'text';
+        input.autocomplete = 'off';
+        input.placeholder = f.placeholder || '';
+        input.addEventListener('blur', function () { applyOutcome(evaluate(f, false)); });
+      }
+      input.id = f.id;
+
+      const feedback = document.createElement('div');
+      feedback.className = 'feedback';
+
+      wrap.appendChild(label);
+      wrap.appendChild(input);
+      wrap.appendChild(feedback);
+      list.appendChild(wrap);
+
+      f.input = input;
+      f.feedback = feedback;
+      f.status = 'none';
+    });
+
+    // ---------- Submit ----------
+    document.getElementById('form').addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const total = { xp: 0, happy: false, sad: false };
+      FIELDS.forEach(function (f) {
+        const out = evaluate(f, true);
+        total.xp += out.xp;
+        if (out.happy) total.happy = true;
+        if (out.sad) total.sad = true;
+      });
+      applyOutcome(total);
+
+      const good = FIELDS.filter(function (f) { return f.status === 'good'; }).length;
+      document.getElementById('result').textContent =
+        good + ' of ' + FIELDS.length + ' questions answered properly.';
+    });
+
+    // Start with the idle loop
+    playIdle();
+  </script>
+
+</body>
+</html>
