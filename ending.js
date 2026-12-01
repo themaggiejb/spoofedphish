@@ -2,7 +2,7 @@
 // Shared rules for the good and bad endings.
 // Add <script src="ending.js"></script> to every page BEFORE that page's own <script>.
 
-const WIN_XP = 50;          // reaching this much XP gives the good ending
+const WIN_XP = 100;          // reaching this much XP gives the good ending
 const ENDING_DELAY = 2500;  // ms to let the happy/sad animation play before redirecting
 const ENDING_PAGES = { good: 'good_ending.html', bad: 'bad_ending.html' };
 
