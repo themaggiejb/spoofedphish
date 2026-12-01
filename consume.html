@@ -183,7 +183,6 @@
     try {
       xp = parseInt(localStorage.getItem('xp'), 10) || 0;
       cart = parseInt(localStorage.getItem('cart'), 10) || 0;
-      pressed = JSON.parse(localStorage.getItem('pressed')) || [];
     } catch (e) {}
     counter.textContent = xp;
     cartCounter.textContent = cart;
@@ -192,7 +191,6 @@
       try {
         localStorage.setItem('xp', xp);
         localStorage.setItem('cart', cart);
-        localStorage.setItem('pressed', JSON.stringify(pressed));
       } catch (e) {}
     }
 
