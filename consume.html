@@ -159,11 +159,21 @@
 
     const IDLE_VIDEO  = 'idol_animation'  + EXT;
     const HAPPY_VIDEO = 'happy_animation' + EXT;
-    const SAD_VIDEO   = 'sad_animation'   + EXT;
+    const _VIDEO   = 'sad_animation'   + EXT;
 
     const ITEMS = ['computer', 'couch', 'clock', 'headphones', 'art', 'car'];
     const SAD_PENALTY = 10;
-
+    const ITEM_POPUP_CLICKS = 3; // the click after this many shows the item's pop up
+    const itemClicks = {};
+    const ITEM_POPUPS = {
+      couch:      { text: "There might be cockroaches, but it's $50!" },
+      clock:      { text: "5 Star Review: 'I wake up on time now for each of my 3 jobs!'" },
+      computer:   { text: "You can see everything! Even your child's SSN." },
+      headphones: { text: "Listen to the daily sounds of war with these BT headphones!" },
+      car:        { text: "Drive places for free!",
+                    fine: "*Does not include gas, insurance, accidents, car damage, etc...*" },
+      art:        { text: "Decorate your home with human-made art!" }
+    };
     const video = document.getElementById('idol');
     const counter = document.getElementById('xp-counter');
 
@@ -217,8 +227,20 @@
     }
 
     function buyItem(item, amount) {
+      // Ignore clicks while a pop up is showing
+      if (isPopupOpen()) return;
+
       // Every click on an item adds one to the cart
       addToCart();
+
+      // After the 3rd click on the same item, the next click shows that item's pop up
+      itemClicks[item] = (itemClicks[item] || 0) + 1;
+      if (itemClicks[item] > ITEM_POPUP_CLICKS) {
+        itemClicks[item] = 0; // start counting again
+        changeXP(-POPUP_XP_LOSS);
+        openPopup(ITEM_POPUPS[item].text, ITEM_POPUPS[item].fine, null, POPUP_XP_LOSS);
+        return; // no XP reward for this click
+      }
 
       // All six already pressed: sad animation and lose XP
       if (pressed.length >= ITEMS.length) {
@@ -233,14 +255,6 @@
       }
       changeXP(amount);
       playOnce(HAPPY_VIDEO);
-
-      if (itemClicks[item] > ITEM_POPUP_CLICKS) {
-        itemClicks[item] = 0; // start counting again
-        addToCart();          // the click still goes in the cart
-        changeXP(-POPUP_XP_LOSS);
-        openPopup(ITEM_POPUPS[item].text, ITEM_POPUPS[item].fine, null, POPUP_XP_LOSS);
-        return;               // no XP reward for this click
-      }
     }
 
     // Start with the idle loop
