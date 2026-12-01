@@ -21,7 +21,7 @@
       left: 10px;
       top: 10px;
       width: 25vw;
-      max-width: 500px;
+      max-width: 600px;
       height: auto;
       background-color: transparent;
       border: 4px solid turquoise;
@@ -30,16 +30,15 @@
     /* XP number, top of the page. Clicks pass through to the background. */
     .xp-counter {
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
+      top: 5%;
+      right: 5%;
       z-index: 30;
       padding: 14px 0;
       text-align: center;
       font-family: Arial, sans-serif;
       font-size: 32px;
       font-weight: bold;
-      color: green;
+      color: #0FFF50;
       pointer-events: none;
     }
 
@@ -162,7 +161,7 @@
       { name: 'Lolipop',   img: 'lolipop.png',  xp: 5 }
     ];
 
-    const BG_CLICKS_NEEDED = 3; // background clicks in a row to trigger the pop up
+    const BG_CLICKS_NEEDED = 5; // background clicks in a row to trigger the pop up
     const SAD_PENALTY = 10;
     const MIN_SPEED = 100;      // pixels per second
     const MAX_SPEED = 220;
