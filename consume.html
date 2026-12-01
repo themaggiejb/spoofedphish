@@ -153,13 +153,6 @@
   </div>
   <script src="ending.js"></script>
   <script>
-    function changeXP(amount) {
-      const before = xp;
-      xp = Math.max(0, xp + amount); // XP never drops below 0
-      counter.textContent = xp;
-      save();
-      checkEnding(before, xp);
-    }
     // Safari plays the .mov (HEVC with alpha). Other browsers use the .webm.
     const isSafari = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
     const EXT = isSafari ? '.mov' : '.webm';
@@ -201,9 +194,11 @@
     }
 
     function changeXP(amount) {
+      const before = xp;
       xp = Math.max(0, xp + amount); // XP never drops below 0
       counter.textContent = xp;
       save();
+      checkEnding(before, xp);
     }
 
     function playIdle() {
